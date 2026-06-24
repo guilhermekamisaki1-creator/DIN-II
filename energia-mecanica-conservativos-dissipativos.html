@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conservação da Energia Mecânica — Sistemas Conservativos e Dissipativos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF5EC;
+  --bg-2:#F3ECDD;
+  --surface:#FFFDF8;
+  --surface-2:#FBF6EC;
+  --ink:#2C2722;
+  --ink-soft:#5A5147;
+  --ink-faint:#8C8071;
+  --line:#E6DCC9;
+  --line-strong:#D6C8AE;
+  --terra:#BC5430;
+  --terra-deep:#9A3F22;
+  --green:#2E7D54;
+  --green-soft:#EAF4ED;
+  --teal:#1F6F7A;
+  --teal-soft:#E6F1F2;
+  --gold:#C28A2B;
+  --gold-soft:#F6EDD6;
+  --red:#B4402E;
+  --red-soft:#F8E9E4;
+  --violet:#6B4E9E;
+  --violet-soft:#EFEAF6;
+  --ink-card:#241F1A;
+  --shadow:0 1px 2px rgba(44,39,34,.04),0 8px 30px rgba(44,39,34,.07);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 600px at 85% -5%, #F7EFDD 0%, transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, #F3ECDC 0%, transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  font-family:"Hanken Grotesk",system-ui,sans-serif;
+  font-size:18px;
+  line-height:1.72;
+  -webkit-font-smoothing:antialiased;
+}
+/* progress bar */
+#progress{
+  position:fixed;top:0;left:0;height:3px;width:0%;
+  background:linear-gradient(90deg,var(--terra),var(--gold));
+  z-index:1000;transition:width .08s linear;
+}
+/* layout */
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px;display:grid;grid-template-columns:248px 1fr;gap:42px}
+@media(max-width:980px){.wrap{grid-template-columns:1fr;gap:0}}
+/* nav */
+nav{
+  position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+  padding:34px 8px 40px 0;
+}
+@media(max-width:980px){nav{display:none}}
+.brand{font-family:"Fraunces",serif;font-weight:600;font-size:1.05rem;line-height:1.25;margin-bottom:4px;color:var(--ink)}
+.brand small{display:block;font-family:"JetBrains Mono",monospace;font-size:.62rem;letter-spacing:.22em;color:var(--terra);text-transform:uppercase;margin-top:8px;font-weight:500}
+.toc{margin-top:26px;list-style:none;padding:0;border-left:1px solid var(--line)}
+.toc li{margin:0}
+.toc a{
+  display:block;padding:7px 0 7px 16px;margin-left:-1px;
+  border-left:2px solid transparent;
+  color:var(--ink-faint);text-decoration:none;font-size:.86rem;font-weight:500;
+  transition:color .15s,border-color .15s;
+}
+.toc a:hover{color:var(--ink)}
+.toc a.active{color:var(--terra-deep);border-left-color:var(--terra);font-weight:700}
+.toc .num{font-family:"JetBrains Mono",monospace;font-size:.72rem;color:var(--ink-faint);margin-right:8px}
+/* main */
+main{padding:34px 0 120px;min-width:0}
+/* hero */
+.hero{margin:18px 0 54px}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;color:var(--terra);font-weight:500;margin-bottom:18px}
+.hero h1{
+  font-family:"Fraunces",serif;font-weight:600;font-size:clamp(2.1rem,5.4vw,3.5rem);
+  line-height:1.04;letter-spacing:-.015em;margin:0 0 18px;color:var(--ink);
+}
+.hero h1 em{font-style:italic;color:var(--terra-deep)}
+.hero .lede{font-size:1.12rem;color:var(--ink-soft);max-width:56ch;margin:0}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.tag{font-family:"JetBrains Mono",monospace;font-size:.7rem;letter-spacing:.04em;background:var(--surface);border:1px solid var(--line-strong);color:var(--ink-soft);padding:6px 12px;border-radius:999px}
+/* sections */
+section{scroll-margin-top:24px;margin-bottom:62px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.sec-head .sn{font-family:"JetBrains Mono",monospace;font-size:.82rem;font-weight:700;color:var(--terra);padding-top:6px}
+h2{font-family:"Fraunces",serif;font-weight:600;font-size:clamp(1.55rem,3.4vw,2.1rem);line-height:1.1;letter-spacing:-.01em;margin:0;color:var(--ink)}
+h3{font-family:"Fraunces",serif;font-weight:600;font-size:1.32rem;margin:34px 0 12px;color:var(--ink);letter-spacing:-.005em}
+h4{font-family:"Hanken Grotesk",sans-serif;font-weight:800;font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-faint);margin:26px 0 10px}
+p{margin:0 0 16px}
+strong{font-weight:700;color:var(--ink)}
+em{color:var(--ink)}
+a.inline{color:var(--terra-deep);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
+ul,ol{margin:0 0 18px;padding-left:24px}
+li{margin-bottom:9px}
+li::marker{color:var(--terra)}
+.lead-in{font-size:1.06rem;color:var(--ink-soft)}
+/* formula tokens */
+.var{font-family:"JetBrains Mono",monospace;font-weight:500;background:var(--surface-2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.92em;white-space:nowrap}
+sub,sup{font-family:"JetBrains Mono",monospace;font-size:.66em}
+/* formula block */
+.formula{
+  background:var(--ink-card);color:#F4ECDD;border-radius:14px;
+  padding:22px 24px;margin:20px 0;font-family:"JetBrains Mono",monospace;
+  font-size:1.12rem;line-height:1.9;overflow-x:auto;box-shadow:var(--shadow);
+  position:relative;
+}
+.formula .flabel{position:absolute;top:10px;right:14px;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:#9A8C77}
+.formula .big{font-size:1.32rem;color:#FFE9C7;font-weight:700}
+.formula .cmt{color:#9A8C77;font-size:.86rem}
+.formula .ok{color:#8FD0A4}
+.formula hr{border:none;border-top:1px solid #3C342B;margin:14px 0}
+/* callouts */
+.callout{border-radius:14px;padding:18px 20px 18px 22px;margin:22px 0;border:1px solid var(--line);position:relative;background:var(--surface)}
+.callout .ck{font-family:"JetBrains Mono",monospace;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.callout .ck::before{content:"";width:9px;height:9px;border-radius:3px;display:inline-block}
+.callout p:last-child{margin-bottom:0}
+.c-def{background:var(--teal-soft);border-color:#CDE5E8}
+.c-def .ck{color:var(--teal)}.c-def .ck::before{background:var(--teal)}
+.c-comp{background:var(--violet-soft);border-color:#DDD3EE}
+.c-comp .ck{color:var(--violet)}.c-comp .ck::before{background:var(--violet)}
+.c-warn{background:var(--red-soft);border-color:#F0D4CC}
+.c-warn .ck{color:var(--red)}.c-warn .ck::before{background:var(--red)}
+.c-prova{background:var(--gold-soft);border-color:#EBDBB4}
+.c-prova .ck{color:var(--gold)}.c-prova .ck::before{background:var(--gold)}
+.c-ex{background:var(--green-soft);border-color:#CFE6D7}
+.c-ex .ck{color:var(--green)}.c-ex .ck::before{background:var(--green)}
+/* diagram card */
+.diagram{background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius);padding:26px;margin:24px 0;box-shadow:var(--shadow)}
+.diagram .dtitle{font-family:"JetBrains Mono",monospace;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:18px}
+.ascii{font-family:"JetBrains Mono",monospace;font-size:.82rem;line-height:1.5;white-space:pre;overflow-x:auto;color:var(--ink-soft);background:var(--surface-2);border-radius:10px;padding:18px;border:1px solid var(--line)}
+/* table */
+.tbl-wrap{overflow-x:auto;margin:22px 0;border-radius:var(--radius);border:1px solid var(--line-strong);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;background:var(--surface);font-size:.95rem;min-width:540px}
+th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--surface-2);font-family:"Hanken Grotesk";font-weight:800;font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)}
+tbody tr:last-child td{border-bottom:none}
+td .var{font-size:.86em}
+.t-cons{color:var(--green);font-weight:700}
+.t-diss{color:var(--red);font-weight:700}
+/* steps */
+.steps{counter-reset:s;list-style:none;padding:0;margin:22px 0}
+.steps>li{counter-increment:s;position:relative;padding:0 0 4px 50px;margin-bottom:20px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:-2px;width:34px;height:34px;border-radius:10px;background:var(--terra);color:#fff;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:.95rem;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.steps>li strong{display:block;margin-bottom:2px}
+/* video buttons */
+.videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin:24px 0}
+.vbtn{display:flex;gap:14px;align-items:flex-start;text-decoration:none;background:var(--surface);border:1px solid var(--line-strong);border-radius:14px;padding:16px;transition:transform .14s,box-shadow .14s,border-color .14s}
+.vbtn:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--terra)}
+.vbtn .play{flex:0 0 42px;height:42px;border-radius:11px;background:var(--terra);display:flex;align-items:center;justify-content:center}
+.vbtn .play svg{width:18px;height:18px;fill:#fff;margin-left:2px}
+.vbtn .vt{font-weight:700;color:var(--ink);font-size:.96rem;line-height:1.3;margin-bottom:3px}
+.vbtn .vm{font-size:.78rem;color:var(--ink-faint);font-family:"JetBrains Mono",monospace}
+/* key recap cards */
+.recap{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:8px}
+.rcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;border-top:3px solid var(--terra)}
+.rcard h5{margin:0 0 6px;font-family:"Fraunces",serif;font-weight:600;font-size:1.05rem}
+.rcard p{font-size:.9rem;color:var(--ink-soft);margin:0}
+.rcard.g{border-top-color:var(--green)}
+.rcard.r{border-top-color:var(--red)}
+.rcard.t{border-top-color:var(--teal)}
+/* back to top */
+#top{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:13px;background:var(--ink-card);color:#F4ECDD;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:var(--shadow);z-index:900}
+#top.show{opacity:1;pointer-events:auto}
+#top:hover{transform:translateY(-3px)}
+#top svg{width:18px;height:18px;stroke:#F4ECDD;fill:none;stroke-width:2.2}
+hr.div{border:none;border-top:1px solid var(--line);margin:30px 0}
+.note-src{font-size:.86rem;color:var(--ink-faint);font-style:italic}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:24px;color:var(--ink-faint);font-size:.84rem}
+/* print */
+@media print{
+  nav,#top,#progress,.videos{display:none}
+  .wrap{display:block;max-width:none;padding:0}
+  body{font-size:11pt;background:#fff}
+  .formula{background:#f3efe6;color:#222;box-shadow:none;border:1px solid #ccc}
+  .formula .big{color:#9A3F22}.formula .cmt,.formula .flabel{color:#777}.formula .ok{color:#2E7D54}
+  section{margin-bottom:24px;page-break-inside:avoid}
+  .callout,.diagram,.tbl-wrap{box-shadow:none;page-break-inside:avoid}
+  a{color:#000;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="wrap">
+
+<nav>
+  <div class="brand">Energia Mecânica<small>Física · Dinâmica</small></div>
+  <ul class="toc" id="toc">
+    <li><a href="#visao"><span class="num">00</span>Visão geral</a></li>
+    <li><a href="#base"><span class="num">01</span>Fundamentos de energia</a></li>
+    <li><a href="#conserv"><span class="num">02</span>Sistemas conservativos</a></li>
+    <li><a href="#deducao"><span class="num">03</span>A dedução do caderno</a></li>
+    <li><a href="#cadeia"><span class="num">04</span>Cadeia A → B → C</a></li>
+    <li><a href="#dissip"><span class="num">05</span>Sistemas dissipativos</a></li>
+    <li><a href="#comparar"><span class="num">06</span>Comparativo</a></li>
+    <li><a href="#exemplos"><span class="num">07</span>Exemplos resolvidos</a></li>
+    <li><a href="#pegadinhas"><span class="num">08</span>Pegadinhas</a></li>
+    <li><a href="#prova"><span class="num">09</span>O que mais cai</a></li>
+    <li><a href="#videos"><span class="num">10</span>Vídeos</a></li>
+    <li><a href="#revisao"><span class="num">11</span>Revisão final</a></li>
+  </ul>
+</nav>
+
+<main>
+  <header class="hero">
+    <div class="eyebrow">Dinâmica · Trabalho e Energia</div>
+    <h1>Conservação da Energia Mecânica:<br><em>sistemas conservativos e dissipativos</em></h1>
+    <p class="lede">Quando a energia mecânica se mantém constante, por que ela se mantém, e o que acontece quando o atrito entra em cena e parte dela "some". Aula completa, do conceito à dedução, com tudo o que mais cai em vestibular.</p>
+    <div class="hero-meta">
+      <span class="tag">E<sub>m</sub> = E<sub>c</sub> + E<sub>p</sub></span>
+      <span class="tag">Torricelli</span>
+      <span class="tag">E<sub>dis</sub> = |τ<sub>Fdis</sub>|</span>
+      <span class="tag">2º ano · FUVEST</span>
+    </div>
+  </header>
+
+  <!-- 00 -->
+  <section id="visao">
+    <div class="sec-head"><span class="sn">00</span><h2>Visão geral do tema</h2></div>
+    <p class="lead-in">Toda essa aula gira em torno de uma única pergunta: <strong>a energia mecânica de um corpo se conserva ao longo do movimento ou não?</strong> A resposta depende exclusivamente do <em>tipo de força</em> que realiza trabalho no sistema.</p>
+    <p>Existem dois cenários possíveis, e é por essa divisão que o caderno está organizado:</p>
+    <ul>
+      <li><strong class="t-cons">Sistema conservativo</strong> — apenas forças conservativas (como o peso) realizam trabalho. A energia mecânica permanece <em>constante</em> em todos os pontos: <span class="var">E<sub>MA</sub> = E<sub>MB</sub> = E<sub>MC</sub></span>.</li>
+      <li><strong class="t-diss">Sistema dissipativo</strong> — forças dissipativas (atrito, resistência do ar) realizam trabalho. Parte da energia mecânica é <em>dissipada</em>, normalmente virando calor. A energia mecânica <em>diminui</em>.</li>
+    </ul>
+    <div class="callout c-def">
+      <div class="ck">Ideia central</div>
+      <p>A energia <strong>nunca é destruída</strong> — ela só muda de forma. No sistema conservativo ela troca de "bolso" (de potencial para cinética e vice-versa) sem perdas. No dissipativo, uma parte vaza da conta mecânica e vira energia térmica, sonora, etc.</p>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section id="base">
+    <div class="sec-head"><span class="sn">01</span><h2>Fundamentos: o que é energia mecânica</h2></div>
+    <div class="callout c-comp">
+      <div class="ck">Complemento para melhor compreensão</div>
+      <p>O caderno já parte da fórmula <span class="var">E<sub>M</sub> = E<sub>c</sub> + E<sub>p</sub></span> pronta. Antes de usá-la, vale fixar cada peça — é a base de tudo que vem depois.</p>
+    </div>
+
+    <h3>Energia mecânica</h3>
+    <p>A <strong>energia mecânica</strong> (<span class="var">E<sub>M</sub></span>) de um corpo é simplesmente a <em>soma</em> de duas energias que ele pode ter por causa do movimento e da posição:</p>
+    <div class="formula">
+      <span class="flabel">definição</span>
+      <span class="big">E<sub>M</sub> = E<sub>c</sub> + E<sub>p</sub></span><br>
+      <span class="cmt"># E<sub>c</sub> = energia cinética (movimento)</span><br>
+      <span class="cmt"># E<sub>p</sub> = energia potencial (posição/altura)</span>
+    </div>
+
+    <h3>Energia cinética — ligada à velocidade</h3>
+    <p>É a energia que o corpo tem por estar em movimento. Depende da massa e do <strong>quadrado</strong> da velocidade:</p>
+    <div class="formula">
+      <span class="big">E<sub>c</sub> = m · v² / 2</span><br>
+      <span class="cmt"># dobrar a velocidade → quadruplica a energia cinética</span>
+    </div>
+    <p>Repare: se <span class="var">v = 0</span> (corpo parado), então <span class="var">E<sub>c</sub> = 0</span>. Esse detalhe é exatamente o que zera um dos termos na dedução do caderno.</p>
+
+    <h3>Energia potencial gravitacional — ligada à altura</h3>
+    <p>É a energia "armazenada" pela posição do corpo em relação a um <strong>referencial</strong> (um nível que você escolhe como altura zero):</p>
+    <div class="formula">
+      <span class="big">E<sub>p</sub> = m · g · h</span><br>
+      <span class="cmt"># m = massa (kg) · g = gravidade (≈ 10 m/s²) · h = altura acima do referencial (m)</span>
+    </div>
+    <div class="callout c-warn">
+      <div class="ck">Ponto de atenção · referencial</div>
+      <p>No esquema do caderno, o ponto <span class="var">B</span> é marcado como <strong>"refer."</strong> (referencial). Isso significa que em B a altura vale <span class="var">h = 0</span>, logo <span class="var">E<sub>p</sub> = m·g·0 = 0</span>. Escolher o referencial certo é o que simplifica a conta — é sempre você quem decide onde fica o "chão".</p>
+    </div>
+
+    <h3>Forças conservativas × forças dissipativas</h3>
+    <p>Essa é a distinção que comanda toda a aula:</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Tipo de força</th><th>Exemplos</th><th>O que faz com a E<sub>M</sub></th></tr></thead>
+        <tbody>
+          <tr><td><strong class="t-cons">Conservativa</strong></td><td>Peso (gravidade), força elástica de mola, força elétrica</td><td>Apenas <em>transfere</em> energia entre cinética e potencial. <strong>Não tira</strong> energia do sistema.</td></tr>
+          <tr><td><strong class="t-diss">Dissipativa</strong></td><td>Atrito, resistência do ar</td><td><strong>Retira</strong> energia mecânica do sistema, convertendo em calor/som.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout c-comp">
+      <div class="ck">Complemento para melhor compreensão</div>
+      <p>O que define uma força como conservativa é que o trabalho dela <strong>não depende do caminho</strong>, só dos pontos inicial e final — e num percurso fechado (sai e volta ao mesmo lugar) o trabalho total dela é zero. O atrito é o oposto: quanto maior o caminho, mais energia ele tira. Por isso ele "dissipa".</p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="conserv">
+    <div class="sec-head"><span class="sn">02</span><h2>Sistemas conservativos</h2></div>
+    <div class="callout c-def">
+      <div class="ck">Definição (do caderno)</div>
+      <p><strong>Sistemas conservativos são sistemas em que apenas forças conservativas realizam trabalho.</strong></p>
+    </div>
+    <p>Consequência direta dessa definição: como nenhuma força "rouba" energia, a energia mecânica fica <strong>constante</strong> do começo ao fim do movimento. Ela só se redistribui — quando o corpo cai, a potencial diminui e a cinética aumenta na mesma medida.</p>
+
+    <div class="diagram">
+      <div class="dtitle">O experimento do caderno · queda livre de A até B</div>
+      <div class="ascii">      A  ●   ← v₀ = 0   (parte do repouso)
+         │
+         │
+         │  h         (altura entre A e o referencial)
+         │
+         ▼
+      B  ●   ····· referencial (h = 0)
+         │
+         ▼  v_B      (chega em B com velocidade v_B)
+
+      Única força que realiza trabalho: o PESO (P)  →  conservativa
+</div>
+    </div>
+    <p>O corpo é solto do repouso em <span class="var">A</span>, a uma altura <span class="var">h</span>, e cai até <span class="var">B</span>, que é o referencial. A única força que faz trabalho é o peso. A pergunta do caderno: <strong>a energia mecânica em A é igual à energia mecânica em B?</strong> A próxima seção prova que sim.</p>
+  </section>
+
+  <!-- 03 -->
+  <section id="deducao">
+    <div class="sec-head"><span class="sn">03</span><h2>A dedução completa do caderno, passo a passo</h2></div>
+    <p class="lead-in">Esta é a parte central das fotos. Vamos refazer cada linha com calma, mostrando <em>por que</em> cada termo aparece ou some.</p>
+
+    <ol class="steps">
+      <li>
+        <strong>Energia mecânica em A</strong>
+        <p>Em A o corpo está parado (<span class="var">v₀ = 0</span>) e a uma altura <span class="var">h</span>. Aplicando <span class="var">E<sub>MA</sub> = E<sub>cA</sub> + E<sub>pA</sub></span>:</p>
+        <div class="formula">
+          E<sub>MA</sub> = E<sub>cA</sub> + E<sub>pA</sub><br>
+          <span class="cmt"># E<sub>cA</sub> = m·v₀²/2 = 0   (porque v₀ = 0)</span><br>
+          ⟹ E<sub>MA</sub> = E<sub>pA</sub><br>
+          <span class="big ok">⟹ E<sub>MA</sub> = m · g · h</span>
+        </div>
+      </li>
+      <li>
+        <strong>Energia mecânica em B</strong>
+        <p>Em B o corpo está no referencial (<span class="var">h = 0</span>) e em movimento com velocidade <span class="var">v<sub>B</sub></span>. Aplicando <span class="var">E<sub>MB</sub> = E<sub>cB</sub> + E<sub>pB</sub></span>:</p>
+        <div class="formula">
+          E<sub>MB</sub> = E<sub>cB</sub> + E<sub>pB</sub><br>
+          <span class="cmt"># E<sub>pB</sub> = m·g·0 = 0   (porque B é o referencial)</span><br>
+          ⟹ E<sub>MB</sub> = E<sub>cB</sub><br>
+          <span class="big">⟹ E<sub>MB</sub> = m · v<sub>B</sub>² / 2</span>
+        </div>
+      </li>
+      <li>
+        <strong>Achar v<sub>B</sub>² pela equação de Torricelli</strong>
+        <p>Falta saber quanto vale <span class="var">v<sub>B</sub>²</span>. Como é queda livre (aceleração = g, percurso ΔS = h, velocidade inicial v₀ = 0), usamos Torricelli:</p>
+        <div class="formula">
+          v<sub>B</sub>² = v₀² + 2·a·ΔS<br>
+          <span class="cmt"># v₀ = 0 ; a = g ; ΔS = h</span><br>
+          <span class="big">⟹ v<sub>B</sub>² = 2·g·h</span>
+        </div>
+        <div class="callout c-comp">
+          <div class="ck">Complemento para melhor compreensão</div>
+          <p>Torricelli é a equação que <strong>liga velocidade e espaço sem usar o tempo</strong>. Ela é perfeita aqui porque o problema dá altura e pede velocidade — o tempo de queda não interessa.</p>
+        </div>
+      </li>
+      <li>
+        <strong>Substituir v<sub>B</sub>² na energia de B</strong>
+        <p>Agora é só levar <span class="var">v<sub>B</sub>² = 2gh</span> para dentro de <span class="var">E<sub>MB</sub> = m·v<sub>B</sub>²/2</span>:</p>
+        <div class="formula">
+          E<sub>MB</sub> = m · v<sub>B</sub>² / 2 = m · (2·g·h) / 2<br>
+          <span class="cmt"># o 2 de cima cancela com o 2 de baixo</span><br>
+          <span class="big ok">⟹ E<sub>MB</sub> = m · g · h</span>
+        </div>
+      </li>
+      <li>
+        <strong>Comparar A e B</strong>
+        <p>Os dois resultados deram exatamente a mesma coisa:</p>
+        <div class="formula">
+          E<sub>MA</sub> = m·g·h   e   E<sub>MB</sub> = m·g·h<br>
+          <span class="big ok">⟹ E<sub>MA</sub> = E<sub>MB</sub></span><br>
+          <hr>
+          <span class="ok"># A ENERGIA MECÂNICA SE CONSERVA</span>
+        </div>
+      </li>
+    </ol>
+
+    <div class="callout c-def">
+      <div class="ck">A conclusão escrita no caderno</div>
+      <p><strong>A energia mecânica se conservou porque apenas o peso (P) realiza trabalho — e o peso é uma força conservativa.</strong> É essa a justificativa física: não houve atrito nem resistência do ar tirando energia, então a conta "fecha" em todos os pontos.</p>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="cadeia">
+    <div class="sec-head"><span class="sn">04</span><h2>A cadeia A → B → C: conservação em vários pontos</h2></div>
+    <p>No fim da primeira foto, o caderno generaliza a ideia para um corpo que passa por três pontos A, B e C (pense numa bolinha numa rampa ou pêndulo). Como o sistema é conservativo, a energia mecânica é a <strong>mesma em todos eles</strong>:</p>
+    <div class="formula">
+      <span class="flabel">conservação total</span>
+      E<sub>MA</sub> = E<sub>MB</sub> &nbsp;&nbsp;(de A para B)<br>
+      E<sub>MB</sub> = E<sub>MC</sub> &nbsp;&nbsp;(de B para C)<br>
+      <span class="big ok">⟹ E<sub>MA</sub> = E<sub>MB</sub> = E<sub>MC</sub></span>
+    </div>
+    <div class="callout c-ex">
+      <div class="ck">Como visualizar</div>
+      <p>Imagine uma bolinha numa rampa sem atrito. No alto ela tem muita potencial e pouca cinética; embaixo, muita cinética e pouca potencial. Mas a <strong>soma</strong> (a energia mecânica) é idêntica em qualquer altura. É como ter sempre R$ 100: ora mais na carteira (cinética), ora mais no banco (potencial), mas o total nunca muda.</p>
+    </div>
+    <p>Na prática, isso vira uma ferramenta poderosa: você pode igualar a energia de <em>qualquer</em> ponto a <em>qualquer</em> outro e descobrir velocidade ou altura desconhecida, <strong>sem precisar da aceleração nem do tempo</strong>.</p>
+  </section>
+
+  <!-- 05 -->
+  <section id="dissip">
+    <div class="sec-head"><span class="sn">05</span><h2>Sistemas dissipativos</h2></div>
+    <div class="callout c-def">
+      <div class="ck">Definição (do caderno)</div>
+      <p><strong>São sistemas em que forças conservativas e forças dissipativas realizam trabalho — ou apenas forças dissipativas realizam trabalho.</strong></p>
+    </div>
+    <p>Ou seja: assim que o <strong>atrito</strong> ou a <strong>resistência do ar</strong> entra na história e realiza trabalho, o sistema deixa de ser conservativo. Agora parte da energia mecânica é <em>dissipada</em>, e a energia mecânica final é <strong>menor</strong> que a inicial.</p>
+
+    <h3>A energia dissipada</h3>
+    <p>O caderno define a <strong>energia dissipada</strong> (<span class="var">E<sub>dis</sub></span>) como a diferença entre a energia mecânica inicial e a final:</p>
+    <div class="formula">
+      <span class="flabel">quanto se perdeu</span>
+      <span class="big">E<sub>dis</sub> = E<sub>M inicial</sub> − E<sub>M final</sub></span><br>
+      <span class="cmt"># e sempre:  E<sub>dis</sub> &gt; 0</span>
+    </div>
+    <div class="callout c-warn">
+      <div class="ck">Por que E<sub>dis</sub> &gt; 0</div>
+      <p>Como a força dissipativa <em>sempre</em> tira energia mecânica, a inicial é maior que a final — então a diferença dá um número positivo. Se sua conta de energia dissipada der negativa, tem erro de sinal em algum lugar.</p>
+    </div>
+
+    <h3>Relação com o trabalho da força dissipativa</h3>
+    <p>O trabalho da força dissipativa (<span class="var">τ<sub>Fdis</sub></span>) é <strong>negativo</strong>, porque ela age contra o movimento. O caderno registra as duas formas de escrever isso:</p>
+    <div class="formula">
+      τ<sub>Fdis</sub> = − E<sub>dis</sub> &nbsp;&nbsp;<span class="cmt"># o trabalho é negativo (tira energia)</span><br>
+      <span class="big">E<sub>dis</sub> = | τ<sub>Fdis</sub> |</span> &nbsp;<span class="cmt"># em módulo, a energia perdida = trabalho do atrito</span>
+    </div>
+    <div class="callout c-def">
+      <div class="ck">Para onde vai a energia "perdida"</div>
+      <p>O caderno anota: <span class="var">E<sub>dis</sub> = E<sub>térmica</sub></span>. A energia mecânica que some <strong>não desaparece</strong> — ela vira principalmente <strong>calor</strong> (energia térmica), além de som e deformação. "Perdida" é só uma forma de dizer "saiu da conta mecânica".</p>
+    </div>
+
+    <h3>A equação completa do balanço (muito usada em prova)</h3>
+    <div class="callout c-comp">
+      <div class="ck">Complemento para melhor compreensão</div>
+      <p>Juntando tudo, a forma mais útil para resolver questões de sistema dissipativo é o <strong>balanço de energia</strong>: a energia mecânica inicial é igual à final mais o que foi dissipado.</p>
+    </div>
+    <div class="formula">
+      <span class="flabel">balanço de energia</span>
+      <span class="big">E<sub>M inicial</sub> = E<sub>M final</sub> + E<sub>dis</sub></span><br>
+      <span class="cmt"># equivale a:  (E<sub>c</sub> + E<sub>p</sub>)<sub>início</sub> = (E<sub>c</sub> + E<sub>p</sub>)<sub>fim</sub> + |τ<sub>atrito</sub>|</span>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section id="comparar">
+    <div class="sec-head"><span class="sn">06</span><h2>Conservativo × dissipativo: o comparativo</h2></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th></th><th>Sistema conservativo</th><th>Sistema dissipativo</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Quem realiza trabalho</strong></td><td class="t-cons">Só forças conservativas (peso, mola…)</td><td class="t-diss">Há força dissipativa (atrito, ar)</td></tr>
+          <tr><td><strong>Energia mecânica</strong></td><td class="t-cons">Constante (se conserva)</td><td class="t-diss">Diminui ao longo do movimento</td></tr>
+          <tr><td><strong>Equação-chave</strong></td><td><span class="var">E<sub>MA</sub> = E<sub>MB</sub></span></td><td><span class="var">E<sub>Mi</sub> = E<sub>Mf</sub> + E<sub>dis</sub></span></td></tr>
+          <tr><td><strong>E<sub>dis</sub></strong></td><td>= 0</td><td>&gt; 0</td></tr>
+          <tr><td><strong>Para onde vai a energia</strong></td><td>Só troca entre E<sub>c</sub> e E<sub>p</sub></td><td>Vira calor / som (E<sub>térmica</sub>)</td></tr>
+          <tr><td><strong>Exemplo típico</strong></td><td>Queda livre, pêndulo ideal, rampa lisa</td><td>Bloco freando por atrito, queda com ar</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section id="exemplos">
+    <div class="sec-head"><span class="sn">07</span><h2>Exemplos resolvidos</h2></div>
+
+    <div class="callout c-warn">
+      <div class="ck">Sobre o fragmento da 2ª foto</div>
+      <p>No topo da segunda foto aparece um pedaço de conta cortado, terminando em <span class="var">h = 0,05 m ⟹ h = 5 cm</span>. É a <strong>etapa final de um exercício</strong> da página anterior (uma conversão de unidade: 0,05 m equivale a 5 cm). Como o enunciado não está visível, não dá para reconstruir o problema inteiro — então segue abaixo um exemplo próprio com a mesma mecânica de cálculo, para você treinar o raciocínio.</p>
+    </div>
+
+    <h3>Exemplo 1 — Conservativo (velocidade na base)</h3>
+    <div class="callout c-ex">
+      <div class="ck">Enunciado</div>
+      <p>Uma bolinha é solta do repouso de uma altura <span class="var">h = 5 m</span> (despreze a resistência do ar; g = 10 m/s²). Com que velocidade ela chega ao chão?</p>
+    </div>
+    <p><strong>Resolução por conservação.</strong> Não há atrito → sistema conservativo → <span class="var">E<sub>M topo</sub> = E<sub>M chão</sub></span>.</p>
+    <div class="formula">
+      E<sub>M topo</sub> = E<sub>M chão</sub><br>
+      m·g·h + 0 = 0 + m·v²/2<br>
+      <span class="cmt"># a massa "m" cancela dos dois lados</span><br>
+      g·h = v²/2 &nbsp;⟹&nbsp; v² = 2·g·h = 2·10·5 = 100<br>
+      <span class="big ok">⟹ v = 10 m/s</span>
+    </div>
+    <p class="note-src">Note como caímos exatamente em <span class="var">v² = 2gh</span> — a mesma relação da dedução do caderno.</p>
+
+    <h3>Exemplo 2 — Dissipativo (quanto o atrito tirou)</h3>
+    <div class="callout c-ex">
+      <div class="ck">Enunciado</div>
+      <p>Um bloco de <span class="var">m = 2 kg</span> é lançado numa superfície horizontal com velocidade <span class="var">v = 10 m/s</span> e, por causa do atrito, para completamente. Quanta energia foi dissipada?</p>
+    </div>
+    <p><strong>Resolução por balanço.</strong> Como ele para, a energia mecânica final é zero (sem altura, sem velocidade). Tudo que ele tinha foi dissipado:</p>
+    <div class="formula">
+      E<sub>dis</sub> = E<sub>M inicial</sub> − E<sub>M final</sub><br>
+      E<sub>M inicial</sub> = m·v²/2 = 2·(10)²/2 = 100 J<br>
+      E<sub>M final</sub> = 0<br>
+      <span class="big ok">⟹ E<sub>dis</sub> = 100 J  (= calor gerado pelo atrito)</span>
+    </div>
+
+    <h3>Exemplo 3 — Misto (lançamento para cima com resistência do ar)</h3>
+    <div class="callout c-ex">
+      <div class="ck">Enunciado</div>
+      <p>Uma pedra de <span class="var">m = 0,2 kg</span> é lançada para cima com energia cinética de <span class="var">40 J</span>. Durante a subida, o atrito com o ar dissipa <span class="var">15 J</span> de energia (calor). Qual a altura máxima atingida? (g = 10 m/s²)</p>
+    </div>
+    <p><strong>Resolução por balanço.</strong> No alto a velocidade é zero (só sobra potencial). A inicial (só cinética) é igual à final (só potencial) <em>mais</em> o que se perdeu:</p>
+    <div class="formula">
+      E<sub>M inicial</sub> = E<sub>M final</sub> + E<sub>dis</sub><br>
+      40 = m·g·h<sub>máx</sub> + 15<br>
+      m·g·h<sub>máx</sub> = 40 − 15 = 25 J<br>
+      0,2·10·h<sub>máx</sub> = 25 &nbsp;⟹&nbsp; 2·h<sub>máx</sub> = 25<br>
+      <span class="big ok">⟹ h<sub>máx</sub> = 12,5 m</span>
+    </div>
+    <div class="callout c-warn">
+      <div class="ck">A pegadinha do exemplo 3</div>
+      <p>Se você esquecesse o atrito e usasse só <span class="var">40 = m·g·h</span>, acharia 20 m — alto demais. A resistência do ar <strong>rouba</strong> 15 J, então a pedra sobe <em>menos</em>. Em prova, sempre que aparecer "calor gerado" ou "atrito", o termo <span class="var">E<sub>dis</sub></span> precisa entrar na conta.</p>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section id="pegadinhas">
+    <div class="sec-head"><span class="sn">08</span><h2>Pegadinhas e erros frequentes</h2></div>
+    <div class="callout c-warn">
+      <div class="ck">Erro 1 · "a energia foi destruída"</div>
+      <p>No sistema dissipativo a energia mecânica diminui, mas a energia <strong>total</strong> se conserva: o que sumiu virou calor. Bancas adoram cobrar isso na teoria — "a energia se perde" é falso; "a energia mecânica se transforma em térmica" é o correto.</p>
+    </div>
+    <div class="callout c-warn">
+      <div class="ck">Erro 2 · esquecer que a massa cancela</div>
+      <p>Em conservação com peso, a massa quase sempre se cancela (<span class="var">v² = 2gh</span> não tem massa!). Questões dão massas grandes só para assustar — em queda/rampa lisa, a velocidade final independe da massa.</p>
+    </div>
+    <div class="callout c-warn">
+      <div class="ck">Erro 3 · sinal do trabalho do atrito</div>
+      <p><span class="var">τ<sub>Fdis</sub></span> é <strong>negativo</strong>; <span class="var">E<sub>dis</sub></span> é <strong>positivo</strong>. Eles são iguais em módulo: <span class="var">E<sub>dis</sub> = |τ<sub>Fdis</sub>|</span>. Misturar os sinais é o erro mais comum em sistemas dissipativos.</p>
+    </div>
+    <div class="callout c-warn">
+      <div class="ck">Erro 4 · referencial inconsistente</div>
+      <p>A altura <span class="var">h</span> de cada ponto tem que ser medida a partir do <em>mesmo</em> referencial nos dois lados da equação. Trocar o "chão" no meio da conta destrói o resultado.</p>
+    </div>
+    <div class="callout c-warn">
+      <div class="ck">Erro 5 · usar v em vez de v²</div>
+      <p>Energia cinética é <span class="var">m·v²/2</span>, com a velocidade ao <strong>quadrado</strong>. E a chegada da dedução é <span class="var">v<sub>B</sub>² = 2gh</span> — só tire a raiz no final, nunca no meio.</p>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section id="prova">
+    <div class="sec-head"><span class="sn">09</span><h2>O que mais cai em prova</h2></div>
+    <div class="callout c-prova">
+      <div class="ck">Alta frequência · FUVEST / ENEM / UNICAMP</div>
+      <p>Conservação de energia é um dos temas <strong>mais cobrados</strong> da mecânica porque permite resolver problemas sem cinemática pesada. Domine estes formatos:</p>
+    </div>
+    <ul>
+      <li><strong>Velocidade de chegada por conservação</strong> — solta-se algo de uma altura e pergunta-se a velocidade na base. Resposta sempre via <span class="var">v² = 2gh</span> (ou igualando E<sub>M</sub>).</li>
+      <li><strong>Altura máxima com perda</strong> — lançamento com atrito/resistência do ar; usar o balanço <span class="var">E<sub>Mi</sub> = E<sub>Mf</sub> + E<sub>dis</sub></span> (como no Exemplo 3).</li>
+      <li><strong>Rampas, loopings e pêndulos lisos</strong> — comparar dois pontos quaisquer da trajetória, ignorando o trajeto entre eles.</li>
+      <li><strong>Mola + queda</strong> — corpo cai e comprime uma mola; entra a energia potencial elástica (<span class="var">E<sub>el</sub> = k·x²/2</span>). <em>Complemento:</em> a força elástica também é conservativa.</li>
+      <li><strong>Identificar o tipo de sistema</strong> — questões teóricas que pedem para classificar como conservativo ou dissipativo a partir do enunciado ("desprezando o atrito…" vs "considerando o atrito…").</li>
+      <li><strong>Gráficos de energia × posição/tempo</strong> — onde E<sub>c</sub> sobe, E<sub>p</sub> desce; a soma (E<sub>M</sub>) é uma reta horizontal no caso conservativo, e decrescente no dissipativo.</li>
+    </ul>
+    <div class="callout c-prova">
+      <div class="ck">Frase-gatilho do enunciado</div>
+      <p>"<em>Despreze o atrito / a resistência do ar</em>" → <strong>conservativo</strong>, use <span class="var">E<sub>MA</sub> = E<sub>MB</sub></span>.<br>"<em>Considerando o atrito / calor gerado de X J</em>" → <strong>dissipativo</strong>, inclua <span class="var">E<sub>dis</sub></span>.</p>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section id="videos">
+    <div class="sec-head"><span class="sn">10</span><h2>Vídeos completos no YouTube</h2></div>
+    <p>Aulas de professores consagrados entre vestibulandos. Cada botão abre o vídeo exato.</p>
+
+    <h4>Teoria · sistemas conservativos</h4>
+    <div class="videos">
+      <a class="vbtn" href="https://www.youtube.com/watch?v=cyRn0Hla-TM" target="_blank" rel="noopener">
+        <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        <span><span class="vt">Energia Mecânica e Sistemas Conservativos I</span><span class="vm">Prof. Marcelo Boaro · Dinâmica Aula 24</span></span>
+      </a>
+      <a class="vbtn" href="https://www.youtube.com/watch?v=rft9bR66m4s" target="_blank" rel="noopener">
+        <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        <span><span class="vt">Energia Mecânica e Sistemas Conservativos II</span><span class="vm">Prof. Marcelo Boaro · Dinâmica Aula 25</span></span>
+      </a>
+      <a class="vbtn" href="https://www.youtube.com/watch?v=LaMbPbNEZEU" target="_blank" rel="noopener">
+        <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        <span><span class="vt">Conservação de energia mecânica</span><span class="vm">Mãozinha em Física · Prof. Ivys Urquiza</span></span>
+      </a>
+    </div>
+
+    <h4>Teoria · sistemas dissipativos</h4>
+    <div class="videos">
+      <a class="vbtn" href="https://www.youtube.com/watch?v=EE_X7Ykls0U" target="_blank" rel="noopener">
+        <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        <span><span class="vt">Dissipação de energia mecânica</span><span class="vm">Mãozinha em Física · Prof. Ivys Urquiza</span></span>
+      </a>
+      <a class="vbtn" href="https://www.youtube.com/watch?v=djmNsjz8PPA" target="_blank" rel="noopener">
+        <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        <span><span class="vt">Energia Mecânica — revisão para o ENEM</span><span class="vm">Prof. Marcelo Boaro</span></span>
+      </a>
+    </div>
+
+    <h4>Exercícios resolvidos</h4>
+    <div class="videos">
+      <a class="vbtn" href="https://www.youtube.com/watch?v=pYStxk2ytYc" target="_blank" rel="noopener">
+        <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        <span><span class="vt">Conservação de Energia — Exercícios</span><span class="vm">Prof. Marcelo Boaro · Dinâmica Aula 25</span></span>
+      </a>
+      <a class="vbtn" href="https://www.youtube.com/watch?v=XtpzUhf74nc" target="_blank" rel="noopener">
+        <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        <span><span class="vt">Sistemas Dissipativos — Exercícios</span><span class="vm">Prof. Marcelo Boaro · Dinâmica Aula 26</span></span>
+      </a>
+    </div>
+    <p class="note-src">Links verificados como vídeos públicos no momento da montagem. Se algum sair do ar futuramente, basta buscar pelo título no canal correspondente.</p>
+  </section>
+
+  <!-- 11 -->
+  <section id="revisao">
+    <div class="sec-head"><span class="sn">11</span><h2>Revisão final dos conceitos</h2></div>
+    <div class="recap">
+      <div class="rcard t"><h5>E<sub>M</sub> = E<sub>c</sub> + E<sub>p</sub></h5><p>Energia mecânica é a soma da cinética (m·v²/2) com a potencial (m·g·h).</p></div>
+      <div class="rcard g"><h5>Conservativo</h5><p>Só forças conservativas trabalham. E<sub>M</sub> constante: E<sub>MA</sub> = E<sub>MB</sub> = E<sub>MC</sub>.</p></div>
+      <div class="rcard g"><h5>v² = 2gh</h5><p>Resultado da dedução por Torricelli na queda do repouso. A massa cancela.</p></div>
+      <div class="rcard r"><h5>Dissipativo</h5><p>Atrito/ar trabalham. E<sub>M</sub> diminui; parte vira calor.</p></div>
+      <div class="rcard r"><h5>E<sub>dis</sub> = E<sub>Mi</sub> − E<sub>Mf</sub></h5><p>Energia dissipada, sempre &gt; 0. Igual a |τ<sub>atrito</sub>| e à energia térmica gerada.</p></div>
+      <div class="rcard"><h5>Balanço geral</h5><p>E<sub>Mi</sub> = E<sub>Mf</sub> + E<sub>dis</sub> resolve qualquer sistema com perdas.</p></div>
+    </div>
+
+    <div class="callout c-def" style="margin-top:26px">
+      <div class="ck">A frase que resume tudo</div>
+      <p>Pergunte-se sempre: <strong>"o atrito ou a resistência do ar realizam trabalho?"</strong> Se <em>não</em> → conservativo, iguale as energias. Se <em>sim</em> → dissipativo, some a energia dissipada. Toda a aula cabe nessa decisão.</p>
+    </div>
+
+    <footer>
+      Material de estudo gerado a partir das anotações de caderno · Física · Dinâmica — Conservação da Energia Mecânica.<br>
+      Complementos teóricos e exemplos adicionados para compreensão completa; conteúdo central fiel às fotos enviadas.
+    </footer>
+  </section>
+</main>
+</div>
+
+<button id="top" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg></button>
+
+<script>
+// progress bar
+const progress=document.getElementById('progress');
+const topBtn=document.getElementById('top');
+function onScroll(){
+  const h=document.documentElement;
+  const scrolled=(h.scrollTop)/(h.scrollHeight-h.clientHeight);
+  progress.style.width=(scrolled*100)+'%';
+  topBtn.classList.toggle('show',h.scrollTop>500);
+}
+document.addEventListener('scroll',onScroll,{passive:true});
+onScroll();
+topBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+// scrollspy
+const links=[...document.querySelectorAll('.toc a')];
+const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+const obs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(l=>l.classList.remove('active'));
+      const a=map.get(e.target.id);
+      if(a)a.classList.add('active');
+    }
+  });
+},{rootMargin:'-20% 0px -70% 0px',threshold:0});
+document.querySelectorAll('section[id]').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
